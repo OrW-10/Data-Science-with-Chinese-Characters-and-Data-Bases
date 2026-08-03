@@ -1,4 +1,5 @@
 Chinese Characters and Radicals Analysis
+
 Team members info: Or Waingortin, Hadas Grossztein, Eliana Haddad
 
 Problem description:
