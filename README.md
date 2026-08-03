@@ -1,2 +1,2 @@
 # Data-Science-with-Chinese-Characters-and-Data-Bases
-A project that used DB of Chinese radicals for analytical purposes.
+A project that used DB of Chinese radicals for analytical exploration.
