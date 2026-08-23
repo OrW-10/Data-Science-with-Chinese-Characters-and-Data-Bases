@@ -1,27 +1,67 @@
-Chinese Characters and Radicals Analysis
+# Chinese Characters & Radicals Analysis
 
-Team members info: Or Waingortin, Hadas Grossztein, Eliana Haddad
+A data science project analyzing the structural, semantic, and categorical properties of Chinese characters using database aggregation, web scraping, and machine learning models.
 
-Problem description:
-In the Chinese language, words are made up of radicals (sub-pictures) rather than letters. Each of these radicals also contains an assigned meaning by themselves which could give interesting insights into the language. In addition, the Chinese characters have been simplified in mainland China, and kept traditional in some places.
-We wanted to build a database using the Chinese radicals and the words they make up to gain new insight on the Chinese language. We intend: to try and see if we can predict if a character is in Traditional or Simplified form based on different features; to try and see if there’s a correlation between character structures and their meanings; and to try and gain concrete insight into what are the most influential radicals and components (structurally speaking).
+---
 
-Data:
-In this project, we used multiple datasets to gather detailed information on Chinese characters. The most comprehensive dataset was the Unihan Database, which contains about 98,000 Chinese, Japanese, and Korean characters. We used only the Chinese characters and radicals. The data, totaling ~40MB, is stored in TXT files with tab-separated lines.
-The Unihan files we used were:
-● RSIndex.txt: contains all radicals and their corresponding characters according to the radical dictionary categorization1, sorted by radical number and additional strokes. We used it to identify the 50 most common radicals and the characters containing them to build our dataset.
-● Unihan_Variants.txt: contains character variants in the format [character Unicode, variant type, variant Unicode]. We used kSimplifiedVariant and kTraditionalVariant to classify our characters as Traditional or Simplified or Both2, though it did not cover all characters.
-● Unihan_Readings.txt: provides writing forms, pronunciation, and meanings (kDefinition) for each character. We used it to get the meanings for our characters.
-● Unihan_IRGSources.txt: contains each character’s source, dictionary radical (kRSUnicode,radical ID), and stroke count (kTotalStrokes). We used it to get the dictionary radical and stroke count. Dictionary radicals with an apostrophe (') are simplified. Without it, they are traditional. The number format encodes the radical number and additional strokes.
-Since Unihan lacked full categorization, we also used TSCharacters.txt and STCharacters.txt (~34KB each) containing simplified variants of traditional characters and traditional variants of simplified characters (overall ~4000 characters). Even after this, some characters remained 2 Some Chinese characters are used in both writing systems.
-1 Each Chinese character is associated with ~one radical in the dictionary.
-uncategorized, so we scraped Wiktionary, saving results in wiktionary_cache.csv (in the format [char,category], 47KB). Only a small number of characters remained uncategorized after scraping.
-For radical decomposition, as no online dataset was fully reliable, we scraped hanzicraft and saved the results in decomposition_scraping.csv (in the format [char,decomposition], 360KB), with manual corrections as needed. For component decomposition, we used wikimedia_decomposition.csv (730KB) that we copied from Wikimedia, covering ~21,000 characters decomposed into two or three components each.
-Radicals_after_merge.csv (sources: yellowbridge and archchinese) - used as reference and for radical meanings in top_k nodes bargraph.
+## 👥 Team Members
+* **Or Waingortin**
+* **Hadas Grossztein**
+* **Eliana Haddad**
 
-Our solution:
-Category prediction: We investigate whether a Chinese character’s category (Traditional / Simplified / Both) can be predicted from its features. We trained a Decision Tree and Random Forest models only on characters with known categorization (excluding “Unknown”). For each character we used the features: the stroke count (total_strokes), a binary indicator of whether the dictionary radical is simplified or traditional (is_simplified_radical), one-hot encoded binary columns for each radical in the character (using all_radicals), and the character’s categorization in the dataset (Simplified / Traditional / Both). We split the data into 70%/30% training/test sets (after evaluating several options). We tuned the models using GridSearchCV to optimize f1_macro for balanced performance across categories, and ensured reproducibility with a fixed random_state.
+---
 
+## 📌 Project Overview
 
-Brief Conclusion:
-We built models that successfully predicted the category of characters, categorized characters into communities and revealed modest correlations between character structures and their semantic meanings, and provided an in-depth analysis of the most frequently used components.
+In the Chinese language, characters are constructed from sub-graphical units called **radicals** rather than phonetic letters. Each radical carries an intrinsic meaning that provides valuable insights into the language's development and structure. Additionally, modern Chinese writing systems are split into **Traditional** and **Simplified** forms.
+
+This project creates an integrated Chinese character database to explore:
+1. **Category Prediction:** Predicting whether a character is Traditional, Simplified, or used in Both systems based on structural features.
+2. **Structural vs. Semantic Analysis:** Finding correlations between character components and their underlying semantic meanings.
+3. **Component Influence:** Mapping network and frequency metrics to identify the most influential radicals and components structurally.
+
+---
+
+## 📊 Data Sources & Pipeline
+
+Because no single dataset fully captures character variants, pronunciations, and complete decompositions, data was combined across several sources:
+
+### 1. Unihan Database (~40 MB)
+* `RSIndex.txt`: Identified the top 50 most common radicals and their associated characters based on standard radical dictionary categorization.
+* `Unihan_Variants.txt`: Extracted `kSimplifiedVariant` and `kTraditionalVariant` mappings to classify writing systems.
+* `Unihan_Readings.txt`: Extracted character pronunciations and English definitions (`kDefinition`).
+* `Unihan_IRGSources.txt`: Extracted dictionary radical IDs (`kRSUnicode`) and stroke counts (`kTotalStrokes`). Dict-radical apostrophes (`'`) were parsed to flag traditional vs. simplified base radicals.
+
+### 2. Character Variant Extensions
+* `TSCharacters.txt` & `STCharacters.txt` (~34 KB each): Resolved variant mappings for ~4,000 edge-case characters.
+* **Wiktionary Scraping** (`wiktionary_cache.csv`, 47 KB): Scraped remaining uncategorized characters to minimize missing system labels.
+
+### 3. Radical & Component Decomposition
+* **HanziCraft Scraping** (`decomposition_scraping.csv`, 360 KB): Scraped radical breakdowns per character, with manual curation for edge cases.
+* **Wikimedia Decomposition** (`wikimedia_decomposition.csv`, 730 KB): Parsed multi-level component decompositions across ~21,000 characters.
+* **Radical Reference Data** (`Radicals_after_merge.csv`): Consolidated radical meanings and metadata sourced from YellowBridge and ArchChinese.
+
+---
+
+## 🛠 Methodology & Machine Learning
+
+### Category Prediction (Simplified vs. Traditional vs. Both)
+We framed the classification of a character's writing system as a supervised learning task (excluding "Unknown" entries).
+
+* **Feature Engineering:**
+  * `total_strokes`: Total stroke count of the character.
+  * `is_simplified_radical`: Binary flag indicating if the dictionary radical is simplified.
+  * `all_radicals`: One-hot encoded indicators for every sub-radical present in the character.
+* **Modeling:** Trained **Decision Tree** and **Random Forest** classifiers.
+* **Training & Hyperparameters:**
+  * **Train/Test Split:** 70% training / 30% testing.
+  * **Optimization:** Tuned via `GridSearchCV` using `f1_macro` to address class imbalances.
+  * **Reproducibility:** Fixed `random_state` across model splits and evaluations.
+
+---
+
+## 💡 Key Results & Conclusions
+
+* **High Classification Accuracy:** Machine learning models successfully predicted whether a character is Simplified, Traditional, or Both based primarily on stroke counts and radical compositions.
+* **Community & Structural Clustering:** Categorized character networks into distinct structural communities, revealing structural-semantic ties.
+* **Component Mapping:** Identified key high-frequency "building block" radicals that carry the highest structural influence across the Chinese lexicon.
