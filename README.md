@@ -1,6 +1,6 @@
 # Chinese Characters & Radicals Analysis
 
-A data science project analyzing the structural, semantic, and categorical properties of Chinese characters using database aggregation, web scraping, and machine learning models.
+An extensive data science project analyzing the structural, semantic, and categorical properties of Chinese characters using database aggregation, web scraping, and machine learning models.
 
 ---
 
